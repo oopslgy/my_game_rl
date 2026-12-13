@@ -1,3 +1,5 @@
+import {createPlanner,packetFor} from './plan.js';
+import {LAYOUT} from './tactics.js';
 // PyTorch Conv2d cross-correlation, channel-major layout and GRU r,z,n gate order.
 // No file, network, clock or host-specific APIs.
 export function createDeep(w, planner, pack, trace) {
@@ -41,7 +43,7 @@ export function createDeep(w, planner, pack, trace) {
     if(o.first || deaths!==o.me.deaths) h.fill(0);
     deaths=o.me.deaths;
     const p=plan(o);
-    const x=new Float32Array(64);
+    const x=new Float32Array(32+LAYOUT.state);
     x.set(conv(conv(p.grid,7,3,2,'conv1'),3,2,1,'conv2'));
     x.set(p.state,32);
     const a=dense(x,'gru','_ih_l0'), b=dense(h,'gru','_hh_l0');
@@ -52,10 +54,12 @@ export function createDeep(w, planner, pack, trace) {
     }
     const weights=dense(dense(h,'actor.0','',true),'actor.2','');
     const move=score(p.rows,weights,0), mi=top(move);
-    const gun=score(p.features,weights,30);
-    if(p.moves[mi].idle) for(let i=0;i<gun.length;i++) if(p.features[i][16]) gun[i]=-1e9;
+    const gun=score(p.features,weights,LAYOUT.move);
+    if(p.rows[mi][37]) for(let i=0;i<gun.length;i++) if(p.features[i][16]) gun[i]=-1e9;
     const gi=top(gun);
-    if(trace) trace(p,h,move,gun,mi,gi);
-    return send(p,mi,gi);
+    const loadout=p.first?dense(p.state.slice(-LAYOUT.opening),'loadout',''):null;
+    const si=p.first?top(loadout):0;
+    if(trace) trace(p,h,move,gun,mi,gi,loadout,si);
+    return send(p,mi,gi,si);
   };
 }

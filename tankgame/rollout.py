@@ -5,7 +5,10 @@ import struct
 import subprocess
 import numpy as np
 import torch
-from model import ROOT, WIDTH, HIDDEN, conditional_gun, logprob, sample
+from model import ROOT, WIDTH, HIDDEN, SKILLS, conditional_gun, logprob, sample
+
+
+REFERENCES = ("rusher", "sniper", "controller", "ambusher")
 
 
 def make_games(first, games, n_history):
@@ -14,13 +17,14 @@ def make_games(first, games, n_history):
         rng = random.Random(seed + 9271)
         lineup = [None] * 4
         if seed % 4 == 1:
-            lineup[2:] = ["v1", "v1"]
+            lineup[2:] = [REFERENCES[(seed//4)%4], "v2"]
         if seed % 4 == 2:
-            lineup[2:] = [rng.choice(["collector", "cautious", "duelist"]), "v1"]
+            lineup[2:] = [rng.choice(["collector", "cautious", "duelist", "v1"]), "v2"]
         if seed % 4 == 3:
-            lineup[2:] = [rng.randrange(n_history) if n_history else "v1", "v1"]
+            lineup[2:] = [rng.randrange(n_history) if n_history else "v2", "v2"]
         rng.shuffle(lineup)
-        schedule.append({"seed": seed, "lineup": lineup})
+        size = rng.choice([17, 19, 21, 21, 21, 21, 23, 25])
+        schedule.append({"seed": seed, "lineup": lineup, "size": size})
     return schedule
 
 
@@ -40,6 +44,7 @@ def collect(model, first, games, history):
     tracks = [[] for _ in range(games*4)]
     terminal = {}
     chunks = []
+    choices = {}
     offset = 0
     with subprocess.Popen(["node", str(ROOT / "engine/env.js")],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as env:
@@ -72,7 +77,16 @@ def collect(model, first, games, history):
                 gi = sample(gun)
                 logp = logprob(move, mi) + logprob(gun, gi)
                 actions = torch.stack([mi,gi], -1)
-                env.stdin.write(actions.byte().numpy().tobytes())
+                # One contextual choice per *game seat*, never on respawn.
+                skills = torch.zeros_like(mi)
+                if offset == 0:
+                    assert (rows[:, 1] == 1).all()
+                    logits = model.skill_logits(obs, explore=True)
+                    skills = sample(logits)
+                    old_skill = logprob(logits, skills)
+                    choices = {slot: (j, skills[j].item(), old_skill[j].item())
+                               for j, slot in enumerate(ids.tolist())}
+                env.stdin.write(torch.stack([mi, gi, skills], -1).byte().numpy().tobytes())
                 env.stdin.flush()
                 chunks.append((rows, h0, actions, logp, value[:, 0]))
                 for j, slot in enumerate(ids.tolist()):
@@ -85,9 +99,16 @@ def collect(model, first, games, history):
         raise RuntimeError("Incomplete game batch")
     data, h0, actions, old, values = (torch.cat(x) for x in zip(*chunks))
     adv, seq = returns(data[:, :10].numpy(), values.numpy(), tracks, terminal)
-    stats = {"steps": len(data), "episodes": games, "slots": len(terminal),
+    # Credit the loadout with the terminal outcome instead of the tiny
+    # discounted advantage at tick one. The action heads still use time-aware GAE.
+    assert choices.keys() == terminal.keys()
+    opening = torch.tensor([(*choices[slot], 2.5-final[8]+.04*final[3])
+                            for slot, final in terminal.items()], dtype=torch.float32)
+    stats = {"skills": {k: int((opening[:, 1]==i).sum()) for i,k in enumerate(SKILLS)},
+             "references": {k: sum(k in g["lineup"] for g in schedule) for k in REFERENCES},
+             "steps": len(data), "episodes": games, "slots": len(terminal),
              "history_games": sum(any(isinstance(s, int) for s in g["lineup"]) for g in schedule)}
-    return (data[:, 10:], h0, actions, old, values, torch.from_numpy(adv), seq), stats
+    return (data[:, 10:], h0, actions, old, values, torch.from_numpy(adv), opening, seq), stats
 
 
 def returns(meta, values, tracks, terminal, length=16):

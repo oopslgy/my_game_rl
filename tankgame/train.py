@@ -14,7 +14,9 @@ def train(args):
     torch.set_num_threads(1)
     torch.manual_seed(args.seed)
     model = Policy()
-    opt = torch.optim.Adam(model.parameters(), lr=.0013, eps=1e-5)
+    opt = torch.optim.Adam([
+        {"params": [v for k,v in model.named_parameters() if not k.startswith("loadout.")]},
+        {"params": model.loadout.parameters()}], eps=1e-5)
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
     checkpoint = out/"latest.pt"
@@ -27,6 +29,7 @@ def train(args):
     else:
         if checkpoint.exists():
             raise SystemExit("已有训练记录，请使用 --resume 或更换 --out 目录")
+        model.warm_start()
         log.write_text("")
         state = dict(iteration=0, seed=args.seed, games=0, steps=0, history_games=0,
                      pool=[], best_score=-1e9, best_iteration=0)
@@ -34,9 +37,10 @@ def train(args):
         started = time.perf_counter()
         i = state["iteration"] + 1
         data, info = collect(model, state["seed"]+state["games"], args.games, state["pool"])
-        for group in opt.param_groups:
-            group["lr"] = .0013 / (1 + i/50)**.5
+        for group, rate in zip(opt.param_groups, (.00055, .018)):
+            group["lr"] = rate / (1 + i/50)**.5
         metrics = update(model, opt, data, epochs=2)
+        metrics.update(skills=info["skills"],references=info["references"])
         state["iteration"] = i
         state["steps"] += info["steps"]
         state["games"] += info["episodes"]
@@ -66,9 +70,9 @@ def train(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--iterations",type=int,default=64)
+    p.add_argument("--iterations",type=int,default=40)
     p.add_argument("--games",type=int,default=32,help="arenas per iteration")
-    p.add_argument("--seed",type=int,default=30000)
+    p.add_argument("--seed",type=int,default=50000)
     p.add_argument("--out",type=Path,default=ROOT/"run")
     p.add_argument("--resume",action="store_true")
     args = p.parse_args()

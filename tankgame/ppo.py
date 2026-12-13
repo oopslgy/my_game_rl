@@ -9,7 +9,7 @@ def entropy(logits):
 
 
 def update(model, opt, data, epochs=3, sequences_per_batch=64):
-    obs, h, actions, old, value, adv, seq = data
+    obs, h, actions, old, value, adv, opening, seq = data
     target = value + adv
     adv = (adv-adv.mean()) / (adv.std()+1e-8)
     log = []
@@ -36,4 +36,17 @@ def update(model, opt, data, epochs=3, sequences_per_batch=64):
             torch.nn.utils.clip_grad_norm_(model.parameters(), .7, error_if_nonfinite=True)
             opt.step()
             log.append([policy.item(), critic.item(), ent.item(), (ratio-1-d).mean().item()])
-    return dict(zip(["policy", "value_loss", "entropy", "kl"], torch.tensor(log).mean(0).tolist()))
+    # The loadout head is independent of the GRU. Each arena contributes one
+    # sample per learning seat, regardless of how long that seat survived.
+    idx, skill, previous, reward = opening.unbind(1)
+    score = (reward-reward.mean()) / reward.std(unbiased=False).clamp_min(1e-6)
+    for _ in range(epochs):
+        logits = model.skill_logits(obs[idx.long()], explore=True)
+        ratio = (logprob(logits, skill.long())-previous).exp()
+        skill_loss = -torch.minimum(ratio*score, ratio.clamp(.8,1.2)*score).mean()
+        opt.zero_grad(set_to_none=True)
+        (skill_loss-.01*entropy(logits).mean()).backward()
+        torch.nn.utils.clip_grad_norm_(model.loadout.parameters(), .7, error_if_nonfinite=True)
+        opt.step()
+    result = dict(zip(["policy", "value_loss", "entropy", "kl"], torch.tensor(log).mean(0).tolist()))
+    return dict(**result, loadout_loss=skill_loss.item())

@@ -42,7 +42,7 @@ footer{margin-top:12px;color:var(--muted);font-size:12px}
 <main>
 <header>
   <div><h1>坦克大战 · 对照回放</h1><small id="seed"></small></div>
-  <div class="toggle"><button id="before">上一版 PPO</button><button id="after" class="active">CNN + GRU</button></div>
+  <div class="toggle"><button id="before">V2 · 第 60 轮</button><button id="after" class="active">V3 · 多技能</button></div>
 </header>
 <div class="grid">
   <section>
@@ -79,7 +79,8 @@ const get=id=>document.getElementById(id);
 const ctx=get('board').getContext('2d');
 const colors=['#72f4d8','#ff9979','#92abff','#da9aff'];
 const tiles={s:'#4c6072',b:'#945a48',m:'#886f4e',g:'#204c44',w:'#1a506c','.':'#172630'};
-const names=['我方','采集型','进攻型','谨慎型'];
+const names=['我方','V2','控场型','伏击型'];
+const skillNames={shield:'护盾',repair:'维修',boost:'疾驰',pierce:'穿透',cloak:'隐身'};
 const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
 get('seed').textContent='本地四人混战　 /　地图种子 '+replay.seed;
 get('legend').innerHTML=[['#ffda69','星核'],['#ff8276','维修'],['#dce5f1','弹药'],[tiles.s,'钢板'],[tiles.b,'砖墙'],[tiles.m,'土堆'],[tiles.g,'草丛'],[tiles.w,'水面'],['#fc626d','炸弹']].map(([c,s])=>'<span>'+dot(c)+s+'</span>').join('');
@@ -130,7 +131,7 @@ function draw(){
   const t=f.tanks[0];
   get('life').textContent=t[4]?'存活':t[5]?'复活倒计时 '+Math.max(0,(t[13]-frame)/10).toFixed(1)+' s':'已淘汰';
   get('stats').innerHTML=[['生命',t[4]+'/3'],['弹药',t[11]+'/4'],['护盾',t[9]+'/2']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
-  get('detail').textContent=(t[12]?'技能冷却 '+(t[12]/10).toFixed(1)+' 秒':'技能就绪')+'　·　'+(f.items.some(p=>p[2]==='star')?'星核已出现':'等待星核');
+  get('detail').textContent=skillNames[game.skill]+'　·　'+(t[12]?'技能冷却 '+(t[12]/10).toFixed(1)+' 秒':'技能就绪')+'　·　'+(f.items.some(p=>p[2]==='star')?'星核已出现':'等待星核');
 }
 function pause(){running=false;play.textContent=frame===game.frames.length-1?'重播':'播放'}
 function seek(t){frame=Math.max(0,Math.min(game.frames.length-1,t));start=performance.now();offset=frame;draw()}

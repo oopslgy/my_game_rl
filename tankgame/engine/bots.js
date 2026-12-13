@@ -1,24 +1,48 @@
 import fs from 'node:fs';
+import vm from 'node:vm';
 import {createPilot} from './policy.js';
-import {createPlanner,packetFor} from './plan.js';
+import {createPlanner,packetFor,LAYOUT} from './plan.js';
 import {createDeep} from './inference.js';
 import {variant} from './league.js';
 import {challenger} from './challenger.js';
+import {pythonRandom} from './map.js';
 
 const baseline=JSON.parse(fs.readFileSync(new URL('v1.json',import.meta.url))).actor;
-export function bot(kind,history=[]) {
+export const REFERENCES=['rusher','sniper','controller','ambusher'];
+// Only the reviewed local files below are executable. This is not a sandbox.
+// Cache compiled code, never a seat's mutable variables or random stream.
+const factories=new Map();
+function fromFile(kind,seed,seat) {
+  if (!factories.has(kind)) {
+    const path=kind==='v2'?'../baselines/v2/agent.js':'references/'+kind+'.js';
+    const src=fs.readFileSync(new URL(path,import.meta.url),'utf8');
+    factories.set(kind,new vm.Script('(function(Math){"use strict";\n'+src+'\nreturn act;})',
+      {filename:path}).runInThisContext());
+  }
+  const math=Object.create(Math);
+  math.random=pythonRandom('opponent:'+seed+':'+seat);
+  return factories.get(kind)(math);
+}
+
+export function bot(kind,history=[],seed=0,seat=0) {
   if (kind==='v1') return createPilot(baseline);
+  if (kind==='v2' || REFERENCES.includes(kind)) return fromFile(kind,seed,seat);
   if (typeof kind==='number') return createDeep(history[kind],createPlanner(),packetFor);
   if (['boost','shield','repair'].includes(kind)) return challenger(kind);
   return variant(kind);
 }
 
+const {grid,state,move,gun}=LAYOUT;
+export const WIDTH=grid+state+5*move+6*gun+2;
 export function encode(p,x,offset=0) {
-  if (p.rows.length>5 || p.features.length>6 || p.state.length!==32) throw Error('unexpected plan');
+  if (p.rows.length>5 || p.features.length>6 || p.state.length!==state ||
+      p.grid.length!==grid || p.rows[0].length!==move || p.features[0].length!==gun)
+    throw Error('unexpected plan');
   x.set(p.grid,offset);
-  x.set(p.state,offset+392);
-  p.rows.forEach((r,i)=>x.set(r,offset+424+i*30));
-  p.features.forEach((r,i)=>x.set(r,offset+574+i*22));
-  x[offset+706]=p.rows.length; x[offset+707]=p.features.length;
+  x.set(p.state,offset+grid);
+  const base=offset+grid+state;
+  p.rows.forEach((r,i)=>x.set(r,base+i*move));
+  p.features.forEach((r,i)=>x.set(r,base+5*move+i*gun));
+  x[offset+WIDTH-2]=p.rows.length; x[offset+WIDTH-1]=p.features.length;
   return x;
 }

@@ -1,1 +1,1 @@
-{"games": 15, "decisions": 5293, "identical_actions": 5293, "max_abs_error": 9.5367431640625e-06, "bytes": 307887, "segments": 41, "iteration": 60}
+{"games": 15, "identical_loadouts": 15, "decisions": 6510, "identical_actions": 6510, "max_abs_error": 5.7220458984375e-06, "bytes": 414090, "segments": 40, "iteration": 40}

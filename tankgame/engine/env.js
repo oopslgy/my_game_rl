@@ -3,9 +3,9 @@
 import fs from 'node:fs';
 import {Arena,standings,points} from './arena.js';
 import {createPlanner,packetFor} from './plan.js';
-import {bot,encode} from './bots.js';
+import {bot,encode,WIDTH} from './bots.js';
 
-const WIDTH=708, META=10;
+const META=10;
 function receive(n) {
   const b=Buffer.allocUnsafe(n);
   let p=0;
@@ -21,10 +21,10 @@ function write(b) {
   while(p<b.length) p+=fs.writeSync(1,b,p,b.length-p);
 }
 const {games,history}=JSON.parse(receive(receive(4).readUInt32LE()).toString());
-const worlds=games.map(({seed,lineup},i)=>{
-  const a=new Arena(seed);
+const worlds=games.map(({seed,lineup,size},i)=>{
+  const a=new Arena(seed,{size});
   const seats=lineup.map((name,s)=>name===null ? {idx:4*i+s,plan:createPlanner()} : null);
-  const actors=lineup.map((name,s)=>name===null ? ()=>seats[s].action : bot(name,history));
+  const actors=lineup.map((name,s)=>name===null ? ()=>seats[s].action : bot(name,history,seed,s));
   return {a,seats,actors};
 });
 const buffer=new Float32Array(1+worlds.length*4*(META+WIDTH));
@@ -58,6 +58,7 @@ while(active.length) {
     }
     if(a.done) {
       const result=standings(a.tanks);
+      if (result.some(t=>t.faults)) throw Error('invalid action, seed '+a.seed);
       for(const t of a.tanks) if(seats[t.seat])
         info(seats[t.seat].idx,t,a.tick,result[t.seat].rank);
     }
@@ -65,9 +66,9 @@ while(active.length) {
   buffer[0]=count;
   write(bytes.subarray(0,4*(1+count*(META+WIDTH))));
   if(!requests.length) break;
-  const actions=receive(2*requests.length);
+  const actions=receive(3*requests.length);
   requests.forEach((slot,j)=>{
-    slot.action=packetFor(slot.current,actions[2*j],actions[2*j+1]);
+    slot.action=packetFor(slot.current,actions[3*j],actions[3*j+1],actions[3*j+2]);
   });
   active=active.filter(w=>!w.a.done);
   for(const w of active) w.a.step(w.actors);

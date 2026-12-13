@@ -1,0 +1,97 @@
+{
+  "shield": {
+    "games": 128,
+    "win": 0.398438,
+    "rank": 2.09375,
+    "points": 21.203125,
+    "kills": 2.765625,
+    "stars": 5.757812,
+    "lives": 0.695312,
+    "calls": 54176,
+    "faults": 0,
+    "rejected": 112,
+    "rejectedGun": 0,
+    "skillUses": 798,
+    "fire": 5109,
+    "bomb": 469,
+    "skills": {
+      "shield": 128
+    }
+  },
+  "boost": {
+    "games": 128,
+    "win": 0.429688,
+    "rank": 1.9375,
+    "points": 21.929688,
+    "kills": 2.835938,
+    "stars": 5.65625,
+    "lives": 1.054688,
+    "calls": 59436,
+    "faults": 0,
+    "rejected": 69,
+    "rejectedGun": 0,
+    "skillUses": 1065,
+    "fire": 4945,
+    "bomb": 541,
+    "skills": {
+      "boost": 128
+    }
+  },
+  "cloak": {
+    "games": 128,
+    "win": 0.289062,
+    "rank": 2.289062,
+    "points": 19.265625,
+    "kills": 2.890625,
+    "stars": 4.554688,
+    "lives": 0.742188,
+    "calls": 53078,
+    "faults": 0,
+    "rejected": 68,
+    "rejectedGun": 0,
+    "skillUses": 713,
+    "fire": 4324,
+    "bomb": 564,
+    "skills": {
+      "cloak": 128
+    }
+  },
+  "repair": {
+    "games": 128,
+    "win": 0.453125,
+    "rank": 2.023438,
+    "points": 21.828125,
+    "kills": 2.9375,
+    "stars": 5.570312,
+    "lives": 0.9375,
+    "calls": 54541,
+    "faults": 0,
+    "rejected": 122,
+    "rejectedGun": 0,
+    "skillUses": 627,
+    "fire": 4959,
+    "bomb": 515,
+    "skills": {
+      "repair": 128
+    }
+  },
+  "pierce": {
+    "games": 128,
+    "win": 0.242188,
+    "rank": 2.523438,
+    "points": 17.234375,
+    "kills": 2.640625,
+    "stars": 3.992188,
+    "lives": 0.664062,
+    "calls": 50905,
+    "faults": 0,
+    "rejected": 73,
+    "rejectedGun": 0,
+    "skillUses": 760,
+    "fire": 3927,
+    "bomb": 524,
+    "skills": {
+      "pierce": 128
+    }
+  }
+}

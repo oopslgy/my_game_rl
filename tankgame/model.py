@@ -5,9 +5,12 @@ import torch
 from torch import nn
 
 ROOT = Path(__file__).resolve().parent
-GRID, STATE, HIDDEN = 392, 32, 32
-MOVE, GUN, NM, NG = 30, 22, 5, 6
-# Layout shared with engine/env.js
+GRID, STATE, HIDDEN = 392, 72, 32
+MOVE, GUN, NM, NG = 38, 30, 5, 6
+SKILLS = ("shield", "boost", "cloak", "repair", "pierce")
+OPENING = 8
+BASELINE = ROOT / "baselines/v2/best.pt"
+# Layout shared with engine/tactics.js
 WIDTH = GRID + STATE + NM * MOVE + NG * GUN + 2
 BASE = json.loads((ROOT / "engine/v1.json").read_text())["actor"]
 
@@ -24,12 +27,44 @@ class Policy(nn.Module):
         self.conv2 = nn.Conv2d(8, 8, 2)
         self.gru = nn.GRU(32 + STATE, HIDDEN, batch_first=True)
         self.actor = nn.Sequential(nn.Linear(HIDDEN, 48), nn.Tanh(), nn.Linear(48, MOVE + GUN))
+        self.loadout = nn.Linear(OPENING, len(SKILLS))
         self.value = nn.Sequential(nn.Linear(HIDDEN, 32), nn.Tanh(), nn.Linear(32, 1))
-        # Residual policy starts from the trained linear baseline. Both the bias
-        # and the state-dependent contribution are optimized by PPO.
         with torch.no_grad():
-            self.actor[2].bias.copy_(torch.tensor(BASE[0]+[0.]*5+BASE[1]))
+            self.actor[2].bias.zero_()
+            self.actor[2].bias[:25].copy_(torch.tensor(BASE[0]))
+            self.actor[2].bias[MOVE:MOVE+22].copy_(torch.tensor(BASE[1]))
             nn.init.orthogonal_(self.actor[2].weight, gain=.025)
+            self.loadout.weight.zero_()
+            self.loadout.bias.zero_()
+            self.loadout.bias[0] = .45
+
+    @torch.no_grad()
+    def warm_start(self, path=BASELINE):
+        """Preserve all V2 coefficients, shifting the gun block past new move rows."""
+        old = torch.load(path, map_location="cpu", weights_only=True)["model"]
+        for key, dst in self.state_dict().items():
+            if key.startswith("loadout."):
+                continue
+            src = old[key]
+            if key == "gru.weight_ih_l0":
+                dst.zero_()
+                dst[:, :64].copy_(src)
+            elif key.startswith("actor.2."):
+                dst.zero_()
+                dst[:30].copy_(src[:30])
+                dst[MOVE:MOVE+22].copy_(src[30:])
+            else:
+                dst.copy_(src)
+        # Give the new non-shield candidates a usable starting probability.
+        self.actor[2].bias[MOVE+23:MOVE+27] = torch.tensor([1., .4, 2., .7])
+
+    def skill_logits(self, obs, explore=False):
+        context = obs[..., GRID+STATE-OPENING:GRID+STATE]
+        scores = self.loadout(context)
+        if explore:
+            # Uniform floor gives every skill training data even late in a run.
+            return (.65*scores.softmax(-1) + .35/len(SKILLS)).log()
+        return scores
 
     def forward(self, obs, h0):
         """obs [batch,time,width], h0 [batch,hidden]. Split sequences at each respawn."""
@@ -40,16 +75,16 @@ class Policy(nn.Module):
         w = self.actor(memory)
         move = (moves*w[..., None, :MOVE]).sum(-1)
         gun = (guns*w[..., None, MOVE:]).sum(-1)
-        move = move.masked_fill(torch.arange(NM) >= counts[..., :1], -1e9)
-        gun = gun.masked_fill(torch.arange(NG) >= counts[..., 1:], -1e9)
+        move = move.masked_fill(torch.arange(NM, device=obs.device) >= counts[..., :1], -1e9)
+        gun = gun.masked_fill(torch.arange(NG, device=obs.device) >= counts[..., 1:], -1e9)
         return move, gun, self.value(memory).squeeze(-1), h.squeeze(0)
 
 
 def conditional_gun(obs, logits, action):
-    """The bomb option only exists if the selected move is not idle."""
+    """Mask a bomb if the selected step leaves no known way out."""
     _, _, moves, guns, _ = unpack(obs)
-    idle = moves[..., 5].gather(-1, action.unsqueeze(-1)) > .5
-    return logits.masked_fill(idle & (guns[..., 16] > .5), -1e9)
+    trapped = moves[..., 37].gather(-1, action.unsqueeze(-1)) > .5
+    return logits.masked_fill(trapped & (guns[..., 16] > .5), -1e9)
 
 
 def sample(logits):
@@ -68,15 +103,17 @@ def export_weights(model):
 
 def export_agent(model, path, iteration):
     code = []
-    for name in ("plan", "inference"):
+    for name in ("tactics", "plan", "inference"):
         text = (ROOT / "engine" / (name+".js")).read_text()
-        code.append(text.replace("export function", "function"))
+        lines = [line.removeprefix("export ") for line in text.splitlines()
+                 if not line.startswith(("import ", "export {"))]
+        code.append("\n".join(lines))
     w = json.dumps(export_weights(model), separators=(",", ":"), allow_nan=False)
     src = (f"""/* METHOD
  * 方法类别: CNN + GRU + PPO
- * 核心思路: 局部空间编码，循环记忆，双动作头与合法候选过滤。
- * 数据与训练: Python / PyTorch，本地四席自博弈和历史策略对局。
- * 本版改动: 第 {iteration} 轮，导出纯 ECMAScript 推理及权重。
+ * 核心思路: 首拍选技能，逐席记忆，资源竞争估计，双动作头与路径过滤。
+ * 数据与训练: Python / PyTorch，本地自博弈、历史策略与四种参考对手。
+ * 本版改动: V3 第 {iteration} 轮，导出纯 ECMAScript 推理及权重。
 END */
 """ + "\n".join(code) + "\nconst pilot = createDeep(" + w + ");\n"
            "function act(observation) { return pilot(observation); }\n")
