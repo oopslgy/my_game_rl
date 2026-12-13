@@ -1,0 +1,22 @@
+# Local Python environment and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+node_modules/
+
+# Private AGX configuration and downloaded match logs
+.env
+.env.*
+training*.jsonl
+private/
+
+# Local training and evaluation runs
+/run/
+/trial/
+/candidate.js
+/replay-*.html
+/results/current.js
+/results/latest.tmp

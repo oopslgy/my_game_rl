@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>坦克大战 · 版本对照回放</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--teal:#72f4d8;--muted:#93a8b2;--line:#2b3b47}
+body{background:#0a1118;color:#edf5f7;font:14px system-ui,"PingFang SC",sans-serif;margin:0}
+main{width:min(1010px,95%,calc(100vh + 180px));margin:20px auto}
+header,.line,.controls,.meta,.boardrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin:0 0 18px}
+h1,h2,p{margin:0}
+h1{font-size:23px;letter-spacing:1px}
+h2{font-size:16px}
+small,.meta,p{font-size:12px;color:var(--muted);line-height:1.7}
+small,.number,b,output{font-variant-numeric:tabular-nums}
+button,select{font:inherit;border:1px solid var(--line);background:#15222f;color:#e4f2f5;border-radius:7px;cursor:pointer;padding:8px 13px}
+button:hover,select:hover{border-color:var(--teal)}
+.active,#play{background:var(--teal);color:#042720;border-color:var(--teal);font-weight:650}
+.toggle{display:flex;gap:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:20px}
+canvas{width:100%;display:block;aspect-ratio:1;border:1px solid #3a4f5b;border-radius:10px}
+aside{display:flex;flex-direction:column;gap:14px}
+.box{background:#101c27;border:1px solid var(--line);border-radius:12px;padding:18px}
+.boardrow{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:5px;font-size:13px;font-variant-numeric:tabular-nums;text-align:right;padding:12px 0;border-top:1px solid var(--line)}
+.boardrow span:first-child{text-align:left;white-space:nowrap}
+.boardrow.head{border:none;color:var(--muted);font-size:12px;padding-top:18px}
+#status{color:var(--teal);font-size:13px}
+#detail{margin-top:16px}
+.stats{display:flex;justify-content:space-between;margin:14px 0}
+b{display:block;font-size:18px;line-height:1.8}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
+.legend{line-height:2.2;font-size:12px;color:#c8d6dd;display:grid;grid-template-columns:1fr 1fr 1fr;margin:10px 0}
+.controls{margin-top:13px}
+input[type=range]{accent-color:var(--teal);width:100%;min-width:50px;cursor:pointer}
+output{font-size:13px;white-space:nowrap;color:#c7d4d8}
+footer{margin-top:12px;color:var(--muted);font-size:12px}
+#play{min-width:66px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}main{max-width:610px}aside{gap:10px}.box{padding:14px}header{flex-wrap:wrap}.controls{gap:6px}button,select{padding:7px 8px}#play{min-width:52px}}
+</style>
+<main>
+<header>
+  <div><h1>坦克大战 · 对照回放</h1><small id="seed"></small></div>
+  <div class="toggle"><button id="before">上一版 PPO</button><button id="after" class="active">CNN + GRU</button></div>
+</header>
+<div class="grid">
+  <section>
+    <canvas id="board" width="1008" height="1008" aria-label="本地模拟器四人对局全景"></canvas>
+    <div class="controls">
+      <button id="play">播放</button><button id="reset" title="回到开局" aria-label="回到开局">↺</button>
+      <input aria-label="进度" type="range" id="time" min="0" value="0">
+      <output id="clock"></output>
+      <select id="rate" aria-label="速度"><option value=".5">0.5×</option><option value="1">1×</option><option selected value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+    </div>
+  </section>
+  <aside>
+    <div class="box"><div class="line"><h2>实时积分</h2><span id="status"></span></div>
+      <div class="boardrow head"><span>策略</span><span>击杀</span><span>星核</span><span>余命</span><span>积分</span></div>
+      <div id="scores"></div>
+      <p>击杀 +3　星核 +2　每条余命 +2</p>
+    </div>
+    <div class="box">
+      <div class="line"><h2 style="color:var(--teal)">我方状态</h2><small id="life"></small></div>
+      <div class="stats" id="stats"></div>
+      <p id="detail"></p>
+    </div>
+    <div class="box">
+      <h2>地图图例</h2><div id="legend" class="legend"></div>
+      <p>切换策略版本可对比同一地图上的两场对局。回放显示全图，智能体决策只使用当时可见的信息。</p>
+    </div>
+  </aside>
+</div>
+<footer>本地模拟器生成　·　空格播放或暂停　·　左右键逐拍查看　·　每秒 10 拍</footer>
+</main>
+<script>
+const replay=/*REPLAY_DATA*/;
+const get=id=>document.getElementById(id);
+const ctx=get('board').getContext('2d');
+const colors=['#72f4d8','#ff9979','#92abff','#da9aff'];
+const tiles={s:'#4c6072',b:'#945a48',m:'#886f4e',g:'#204c44',w:'#1a506c','.':'#172630'};
+const names=['我方','采集型','进攻型','谨慎型'];
+const dot=c=>'<i class="dot" style="background:'+c+'"></i>';
+get('seed').textContent='本地四人混战　 /　地图种子 '+replay.seed;
+get('legend').innerHTML=[['#ffda69','星核'],['#ff8276','维修'],['#dce5f1','弹药'],[tiles.s,'钢板'],[tiles.b,'砖墙'],[tiles.m,'土堆'],[tiles.g,'草丛'],[tiles.w,'水面'],['#fc626d','炸弹']].map(([c,s])=>'<span>'+dot(c)+s+'</span>').join('');
+let game=replay.games[1],frame=0,running=false,start=0,offset=0;
+const time=get('time'), play=get('play');
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+function ring(x,y,r,c,line=0){
+  ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
+  if(line){ctx.strokeStyle=c;ctx.lineWidth=line;ctx.stroke()}else{ctx.fillStyle=c;ctx.fill()}
+}
+function symbol(x,y,c,s){
+  ring(x,y,.4,'#09151c');ctx.fillStyle=c;ctx.font='bold .62px system-ui';
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y+.015);
+}
+function tile(x,y,c){
+  rect(x+.012,y+.012,.976,.976,tiles[c]);
+  if(c==='s'){rect(x+.08,y+.06,.84,.07,'#647c8d');rect(x+.08,y+.82,.84,.09,'#344957')}
+  if(c==='b'){rect(x,y+.46,1,.07,'#5d3e37');rect(x+.3,y,.06,.5,'#5d3e37');rect(x+.68,y+.5,.06,.5,'#5d3e37')}
+  if(c==='g'){for(let k=0;k<3;k++)rect(x+.19+k*.25,y+.24+(k%2)*.13,.08,.39,'#347064')}
+  if(c==='m'){ring(x+.32,y+.3,.1,'#b7996f');ring(x+.67,y+.69,.15,'#68543e')}
+  if(c==='w'){rect(x+.12,y+.3,.48,.055,'#4683a1');rect(x+.42,y+.6,.46,.055,'#4683a1')}
+}
+function tank(t,i){
+  if(!t[4])return;
+  const color=colors[i];
+  ctx.save();ctx.translate(t[0],t[1]);
+  if(t[9]||t[10])ring(0,0,.66,'#a4efff',.06);
+  ctx.save();ctx.rotate(t[2]*Math.PI/2);
+  rect(-.47,-.46,.94,.94,'#08121b');
+  for(const x of [-.41,.25])rect(x,-.4,.16,.82,color);
+  rect(-.24,-.33,.48,.7,color);rect(-.18,.25,.36,.06,'#142531');ctx.restore();
+  ctx.rotate(t[3]*Math.PI/4);rect(-.12,-.78,.24,.76,'#0a1721');
+  ring(0,0,.26,'#0a1721');rect(-.065,-.72,.13,.69,color);ring(0,0,.16,color);ctx.restore();
+  for(let j=0;j<3;j++)rect(t[0]-.44+j*.3,t[1]+.59,.26,.09,j<t[4]?color:'#0a1118');
+}
+function draw(){
+  const f=game.frames[frame],map=game.maps[f.m],last=game.frames.length-1;
+  ctx.setTransform(48,0,0,48,0,0);rect(0,0,21,21,'#111d27');
+  map.forEach((row,y)=>[...row].forEach((c,x)=>tile(x,y,c)));
+  for(const [x,y,k] of f.items)symbol(x,y,k==='star'?'#ffda69':k==='repair'?'#ff8276':'#dce5f1',k==='star'?'★':k==='repair'?'+':'≡');
+  for(const [x,y,fuse] of f.bombs){ring(x,y,.37,'#fc626d');ring(x,y,.1+fuse*.009,'#491b25')}
+  f.tanks.forEach(tank);
+  for(const [x,y,i] of f.shots){ring(x,y,.16,colors[i]);ring(x,y,.08,'white')}
+  time.max=last;time.value=frame;
+  get('clock').textContent=(frame/10).toFixed(1)+' / '+(last/10).toFixed(1)+' s';
+  get('status').textContent=frame===last?'我方第 '+game.rank[0]+' 名':'第 '+frame+' 拍';
+  get('scores').innerHTML=f.tanks.map((t,i)=>'<div class="boardrow"><span style="color:'+colors[i]+'">'+dot(colors[i])+names[i]+'</span><span>'+t[8]+'</span><span>'+t[7]+'</span><span>'+t[5]+'</span><strong>'+t[6]+'</strong></div>').join('');
+  const t=f.tanks[0];
+  get('life').textContent=t[4]?'存活':t[5]?'复活倒计时 '+Math.max(0,(t[13]-frame)/10).toFixed(1)+' s':'已淘汰';
+  get('stats').innerHTML=[['生命',t[4]+'/3'],['弹药',t[11]+'/4'],['护盾',t[9]+'/2']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
+  get('detail').textContent=(t[12]?'技能冷却 '+(t[12]/10).toFixed(1)+' 秒':'技能就绪')+'　·　'+(f.items.some(p=>p[2]==='star')?'星核已出现':'等待星核');
+}
+function pause(){running=false;play.textContent=frame===game.frames.length-1?'重播':'播放'}
+function seek(t){frame=Math.max(0,Math.min(game.frames.length-1,t));start=performance.now();offset=frame;draw()}
+function loop(now){
+  if(!running)return;
+  const f=Math.max(offset,Math.floor(offset+(now-start)*Number(get('rate').value)/100));
+  if(f!==frame){frame=Math.min(game.frames.length-1,f);draw()}
+  if(frame===game.frames.length-1)pause();else requestAnimationFrame(loop);
+}
+play.onclick=()=>{
+  if(running){pause();return}
+  seek(frame===game.frames.length-1?0:frame);
+  running=true;play.textContent='暂停';requestAnimationFrame(loop);
+};
+get('reset').onclick=()=>{seek(0);pause()};
+get('rate').onchange=()=>seek(frame);
+time.oninput=()=>{seek(Number(time.value));if(!running)pause()};
+['before','after'].forEach((id,i)=>get(id).onclick=()=>{
+  game=replay.games[i];get('before').classList.toggle('active',!i);get('after').classList.toggle('active',!!i);
+  seek(frame);if(!running)pause();
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='SELECT')return;
+  if(e.code==='Space'){e.preventDefault();play.click()}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(frame+(e.key==='ArrowRight'?1:-1));pause()}
+});
+seek(0);
+</script>
+</html>

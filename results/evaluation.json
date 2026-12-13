@@ -1,0 +1,106 @@
+{
+  "clones": {
+    "previous": {
+      "games": 256,
+      "win": 0.261719,
+      "rank": 2.5,
+      "points": 17.917969,
+      "kills": 2.816406,
+      "stars": 4.414062,
+      "lives": 0.320312,
+      "calls": 79561,
+      "faults": 0,
+      "rejected": 350
+    },
+    "deep": {
+      "games": 256,
+      "win": 0.511719,
+      "rank": 1.839844,
+      "points": 22.394531,
+      "kills": 3.355469,
+      "stars": 5.378906,
+      "lives": 0.785156,
+      "calls": 94254,
+      "faults": 0,
+      "rejected": 321
+    }
+  },
+  "mixed": {
+    "previous": {
+      "games": 256,
+      "win": 0.492188,
+      "rank": 1.730469,
+      "points": 18.796875,
+      "kills": 3.34375,
+      "stars": 2.828125,
+      "lives": 1.554688,
+      "calls": 63545,
+      "faults": 0,
+      "rejected": 241
+    },
+    "deep": {
+      "games": 256,
+      "win": 0.644531,
+      "rank": 1.453125,
+      "points": 20.9375,
+      "kills": 3.65625,
+      "stars": 3.085938,
+      "lives": 1.898438,
+      "calls": 64458,
+      "faults": 0,
+      "rejected": 240
+    }
+  },
+  "independent": {
+    "previous": {
+      "games": 256,
+      "win": 0.582031,
+      "rank": 1.574219,
+      "points": 17.785156,
+      "kills": 3.566406,
+      "stars": 1.589844,
+      "lives": 1.953125,
+      "calls": 47991,
+      "faults": 0,
+      "rejected": 178
+    },
+    "deep": {
+      "games": 256,
+      "win": 0.734375,
+      "rank": 1.390625,
+      "points": 19.464844,
+      "kills": 3.777344,
+      "stars": 1.804688,
+      "lives": 2.261719,
+      "calls": 46966,
+      "faults": 0,
+      "rejected": 177
+    }
+  },
+  "overall": {
+    "previous": {
+      "games": 768,
+      "win": 0.445312,
+      "rank": 1.934896,
+      "points": 18.166667,
+      "kills": 3.242188,
+      "stars": 2.94401,
+      "lives": 1.276042,
+      "calls": 191097,
+      "faults": 0,
+      "rejected": 769
+    },
+    "deep": {
+      "games": 768,
+      "win": 0.630208,
+      "rank": 1.561198,
+      "points": 20.932292,
+      "kills": 3.596354,
+      "stars": 3.423177,
+      "lives": 1.648438,
+      "calls": 205678,
+      "faults": 0,
+      "rejected": 738
+    }
+  }
+}
