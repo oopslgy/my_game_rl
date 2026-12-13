@@ -13,10 +13,10 @@ node_modules/
 training*.jsonl
 private/
 
-# Local training and evaluation runs
-/run/
-/trial/
-/candidate.js
-/replay-*.html
-/results/current.js
-/results/latest.tmp
+# Local tank game training and evaluation runs
+/tankgame/run/
+/tankgame/trial/
+/tankgame/candidate.js
+/tankgame/replay-*.html
+/tankgame/results/current.js
+/tankgame/results/latest.tmp
