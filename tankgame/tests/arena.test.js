@@ -91,15 +91,25 @@ test('conservative sight, hiding and grass reveal',()=>{
   u.effects.cloak=12; assert.equal(a.observe(t).rivals.length,0);
   cell(u,3,3); assert.deepEqual(a.observe(t).rivals[0].effects,{});
 });
-test('projectile cancellation and brick durability, refresh map on destruction',()=>{
+test('projectile cancellation and brick durability, refresh map on each change',()=>{
   const a=flat(),[t,u]=a.tanks;
   cell(u,4,2); t.turret=2; u.turret=6;
   const fire=()=>({commands:[{type:'fire'}]});
   a.step([fire,fire,idle,idle]);
   assert.equal(a.shells.length,0); assert.equal(t.hp,3); assert.equal(u.hp,3);
   tile(a,3,2,'b'); a.erode([3,2,1]);
-  assert.equal(a.map[2][3],'b'); a.erode([3,2,1]);
-  assert.equal(a.observe(t).map[2][3],'.'); assert.equal(a.version,1);
+  assert.equal(a.map[2][3],'b'); assert.equal(a.version,1);
+  assert.equal(a.observe(t).map[2][3],'b');
+  a.erode([3,2,1]);
+  assert.equal(a.observe(t).map[2][3],'.'); assert.equal(a.version,2);
+});
+test('previews preserve events, only the next decision receives them',()=>{
+  const a=flat(),t=a.tanks[0],calls=[];
+  const players=[o=>{calls.push(o.events);return {};},idle,idle,idle];
+  t.events.push(['pickup','star']);
+  assert.equal(a.observe(t).events.length,1);
+  for(let i=0;i<3;i++) a.step(players);
+  assert.deepEqual(calls,[[['pickup','star']],[]]);
 });
 test('diagonal reflection and one-time pierce',()=>{
   const a=flat();

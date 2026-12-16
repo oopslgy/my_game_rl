@@ -128,7 +128,7 @@ export class Arena {
     for (const s of this.shells) {
       if (s.owner===t.seat || sees(this.map,x,y,s.hx>>1,s.hy>>1)) shells.push([s.hx/2,s.hy/2,s.dir,s.owner]);
     }
-    const d2=q=>(q[0]-x-.5)**2+(q[1]-y-.5)**2;
+    const d2=q=>(q[0]-wx(t))**2+(q[1]-wy(t))**2;
     shells.sort((a,b)=>d2(a)-d2(b));
     for (const b of this.bombs) {
       if (b.owner===t.seat || (this.map[b.y][b.x]!=='g' && sees(this.map,x,y,b.x,b.y)))
@@ -152,6 +152,9 @@ export class Arena {
       const o=frozen[t.seat];
       if (!o) continue;
       const first=!t.calls;
+      // AGX sends events once, on the next callback. A preview via observe()
+      // must not consume them before the training worker commits the step.
+      t.events.length=0;
       const p=bots[t.seat](o);
       t.last=this.tick; t.calls++; t.version=this.version;
       const valid=checkPacket(p,first);
@@ -184,7 +187,9 @@ export class Arena {
       case 'fire':
         if (!t.ammo) return reject('no_ammo');
         if (t.fireCd) return reject('fire_cooldown');
-        t.ammo--; t.fireCd=5; t.reload ||= 12; t.reveal=5;
+        // The public frame remains visible through tick fired+5, inclusive.
+        // The current tick's timers run before the next observation.
+        t.ammo--; t.fireCd=5; t.reload ||= 12; t.reveal=7;
         this.shells.push({hx:2*nx(t)+1,hy:2*ny(t)+1,owner:t.seat,dir:t.turret,
           bounces:0,pierce:!!t.effects.pierce,damage:t.effects.pierce ? 2 : 1});
         delete t.effects.pierce; delete t.effects.cloak;
@@ -211,10 +216,11 @@ export class Arena {
       const x=changes[i],y=changes[i+1],idx=y*this.n+x,c=this.map[y][x];
       if (c!=='m' && c!=='b') continue;
       this.walls[idx]+=changes[i+2];
+      // AGX republishes the map even when the first hit only changes brick HP.
+      this.version++;
       if (c==='m' || this.walls[idx]>=2) {
         const row=this.map[y];
         this.map[y]=row.slice(0,x)+'.'+row.slice(x+1);
-        this.version++;
       }
     }
   }
@@ -229,7 +235,7 @@ export class Arena {
     if (!solid(front) && !corner) return true;
     const steel=corner ? sideX==='s' || sideY==='s' : front==='s';
     const damage=s.pierce ? 2 : 1;
-    if (corner) changes.push(x,y0,damage,x0,y,damage);
+    if (corner && !steel) changes.push(x,y0,damage,x0,y,damage);
     else if (!steel) changes.push(x,y,damage);
     if (!steel && s.pierce) { s.pierce=false; return true; }
     if (!steel || !dx || !dy || s.bounces>=2) return false;

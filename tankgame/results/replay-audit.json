@@ -1,0 +1,130 @@
+{
+  "sample": "10 recent AGX games across deployment versions, oldest to newest",
+  "games": [
+    {
+      "rank": 3,
+      "stars": 3,
+      "lives": 0,
+      "kills": 4,
+      "points": 18,
+      "eliminated_tick": 731
+    },
+    {
+      "rank": 2,
+      "stars": 5,
+      "lives": 0,
+      "kills": 2,
+      "points": 16,
+      "eliminated_tick": 940
+    },
+    {
+      "rank": 1,
+      "stars": 10,
+      "lives": 1,
+      "kills": 3,
+      "points": 31,
+      "eliminated_tick": null
+    },
+    {
+      "rank": 3,
+      "stars": 1,
+      "lives": 0,
+      "kills": 2,
+      "points": 8,
+      "eliminated_tick": 721
+    },
+    {
+      "rank": 1,
+      "stars": 10,
+      "lives": 1,
+      "kills": 2,
+      "points": 28,
+      "eliminated_tick": null
+    },
+    {
+      "rank": 4,
+      "stars": 2,
+      "lives": 0,
+      "kills": 1,
+      "points": 7,
+      "eliminated_tick": 611
+    },
+    {
+      "rank": 3,
+      "stars": 2,
+      "lives": 0,
+      "kills": 3,
+      "points": 13,
+      "eliminated_tick": 815
+    },
+    {
+      "rank": 2,
+      "stars": 4,
+      "lives": 2,
+      "kills": 2,
+      "points": 18,
+      "eliminated_tick": null
+    },
+    {
+      "rank": 2,
+      "stars": 9,
+      "lives": 1,
+      "kills": 2,
+      "points": 26,
+      "eliminated_tick": null
+    },
+    {
+      "rank": 4,
+      "stars": 3,
+      "lives": 0,
+      "kills": 0,
+      "points": 6,
+      "eliminated_tick": 979
+    }
+  ],
+  "opponent_skills": {
+    "shield": 18,
+    "boost": 11,
+    "repair": 1
+  },
+  "self_replay": [
+    {
+      "seat": 0,
+      "decisions": 259,
+      "invalidPackets": 0,
+      "initialMapMatches": true,
+      "recordedActions": 259,
+      "sameCommands": 259
+    },
+    {
+      "seat": 1,
+      "decisions": 440,
+      "invalidPackets": 0,
+      "initialMapMatches": true,
+      "recordedActions": 440,
+      "sameCommands": 440
+    }
+  ],
+  "seed_only": {
+    "seat": 0,
+    "tick": 76,
+    "field": "obs.pickups.0.1"
+  },
+  "public_spawns": {
+    "comparison": "matched",
+    "pickupSource": "public_replay",
+    "ticks": 1200
+  },
+  "decisions": 1773,
+  "v4_visible_rival_stalls": {
+    "forced_ticks": [80,453,702,752,802,953],
+    "damage_within_ten_ticks": [80,752,953],
+    "note": "One V4 game. Association only."
+  },
+  "v5_observations_only": {
+    "sha256": "384b7df7f5e1982d6848212026df5b4576b0842566523502d51deff6c5f8677c",
+    "decisions": 699,
+    "invalidPackets": 0,
+    "sameCommandsAsRecorded": 640
+  }
+}

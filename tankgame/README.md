@@ -1,4 +1,83 @@
-# AGX 坦克智能体 V3
+# AGX 坦克智能体
+
+## V5 推荐候选
+
+单文件提交选 [v5.js](v5.js)，417,068 字节。保留 V3 的 `agent.js` 和 V4 的 `candidate.js` 作为对照。V5 使用[第 8 轮权重](results/v5-epoch-8.pt)及 V4 推理层，并修改了抢星时的停滞处理。原先原地停留 30 拍后，即使对手可见也可能强制移动。在一局 V4 回放中，这种情况出现 6 次，其中 3 次在随后 10 拍内受损，无法单凭回放断定因果。新版在对手可见时保留等待选项。周围无可见对手、目标距离连续 8 拍没有缩短且满足其他安全条件时，才强制沿最短路径前进。
+
+### 独立评测
+
+[完整评测与文件哈希](results/v5-evaluation.json) 使用种子 4300000–4302047，每组 512 对，每对固定地图、席位、对手和种子，平分并列第一的胜场。下表以同一版校准后的本地模拟器运行两个提交文件。此前 V4 报告的模拟器和对手不同，不能跨表比较。
+
+| 对手组合 | V4 第一名率 | V5 第一名率 | 差值（百分点） |
+|---|---:|---:|---:|
+| 三个 V4 | 25.00% | 28.71% | +3.71 |
+| V4、V3、V2 | 30.47% | 36.72% | +6.25 |
+| 两个护盾 V3、一个疾驰 V3 | 33.79% | 46.48% | +12.70 |
+| 疾驰 V3、V4、护盾 V3 | 29.69% | 37.30% | +7.62 |
+| **等权汇总** | **29.74%** | **37.30%** | **+7.57** |
+
+差值用未舍入的原始数据计算。总体配对差的近似 95% 置信区间为 +4.72 至 +10.42 个百分点。三个 V4 组为 −1.68 至 +9.11 个百分点，尚不能确定该组有优势。平均名次从 2.35 改善到 2.09，平均积分从 19.87 升至 21.74，平均每局被拒指令从 0.72 降至 0.61。V5 共 1,067,881 次决策，格式错误 0 次。强制技能的对手仅修改 V3 开局技能，无法代表所有线上策略。所有数值均为本地结果。
+
+### 训练与复现
+
+保持原有 PPO 奖励，固定 21×21 地图。[强对手训练](league_train.py) 从 V3 第 40 轮热启动，轮换全席自博弈、V3、V4、护盾和疾驰变体及历史快照。每两轮加入一个新快照。共 16 轮、384 局，学习席采样 332,534 次。学习席沿用原 PPO 规划器，评测时统一套用 V4 重评分和 V5 规则。另用 [4,608 局进化搜索](league-search.js) 优化动作偏置作为独立候选。六个候选在种子 4100000–4100767 上按第一名率 − 0.35 × 平均名次 + 0.012 × 平均积分[选模](results/league-selection.json)。最终采用 PPO 第 8 轮，没有叠加进化搜索的偏置。
+
+在 `tankgame` 下使用 PowerShell、Node.js 20+ 和安装了 PyTorch、NumPy 的 Python 3.12。首次检出若缺少被 Git 忽略的 V4 文件，先运行 `node build-v4.js`。构建器拒绝覆盖现有文件，请使用新的输出目录。
+
+```powershell
+# 直接评测成品
+node compare-v4.js v5.js 512 4300000 league
+
+# 用已保存的第 8 轮权重重新生成
+python -X utf8 league_train.py --export-only results/v5-epoch-8.pt --out run/rebuild
+node build-v5.js run/rebuild/epoch-8.js run/rebuild/v5.js
+Get-FileHash v5.js,run/rebuild/v5.js
+```
+
+以下为完整训练和选模，使用全新的 `run/retrain`。运行前先激活 Python 环境。不同平台、库版本和换行符可能导致训练结果或文件哈希不同。
+
+```powershell
+$r = "run/retrain"
+python -X utf8 league_train.py --iterations 16 --games 24 --out "$r/league"
+node league-search.js candidate.js "$r/search"
+node build-v5.js candidate.js "$r/base-v5.js"
+node build-v5.js "$r/search/round-8.js" "$r/es-v5.js"
+foreach ($i in 4,8,12,16) {
+    node build-v5.js "$r/league/epoch-$i.js" "$r/ppo$i-v5.js"
+}
+foreach ($name in "base","es","ppo4","ppo8","ppo12","ppo16") {
+    node compare-v4.js "$r/$name-v5.js" 192 4100000 league | Set-Content -Encoding utf8 "$r/$name-v5-select.json"
+}
+node select-v5.js $r "$r/v5.js" "$r/selection.json"
+```
+
+## V4 历史对照
+
+V4 复用 V3 第 40 轮的 CNN 和 GRU 权重，在推理时重新给候选动作打分。参赛只需上传生成的 `candidate.js`。仓库保留 [V3 提交文件](agent.js) 作为对照，`candidate.js` 按原有 Git 忽略规则存放在本地。
+
+在 `tankgame` 目录使用 Node.js 20 以上版本。构建器只创建新文件，重复构建可指定另一个输出名。评测的第二、第三个参数分别是每组局数和起始种子。
+
+```sh
+node build-v4.js candidate-v4.js
+node --test tests/*.test.js
+node compare-v4.js candidate-v4.js 384 2100000
+```
+
+[策略实现](engine/v4.js) 使用当前观测中的可见弹丸、未完成的移动和转向耗时，逐拍比较各条候选路径的碰撞风险。原地等待时，下一次决策之后的风险权重较低。对仍存在风险的路径，策略会检查游戏的弹丸相消条件。另对维修和可见目标的动作分数做了调整。预测采用普通移动速度，适用于当前固定选择维修的 V3 权重。短期预测按直线计算，未模拟未来反弹和地形变化。
+
+[配对评测](compare-v4.js) 采用比赛配置，固定 21×21、3 条命、1200 拍。每对使用相同地图、席位、对手和随机种子，并列第一平分胜场。种子 2100000–2101535 只用于最终评测。每个对手组合 384 对，共 3072 局。[完整结果及提交文件哈希](results/v4-evaluation.json)
+
+| 对手组合 | V3 第一名率 | V4 第一名率 | V3 平均名次 | V4 平均名次 |
+|---|---:|---:|---:|---:|
+| 三个 V3 | 23.7% | 29.2% | 2.55 | 2.35 |
+| 三个 V2 | 37.5% | 48.4% | 2.10 | 1.91 |
+| V3、V2、独立疾驰策略 | 46.9% | 49.7% | 1.80 | 1.70 |
+| V3、强制疾驰的 V3、强制护盾的 V3 | 30.5% | 36.7% | 2.37 | 2.15 |
+| **等权汇总** | **34.6%** | **41.0%** | **2.21** | **2.03** |
+
+第一名率差 +6.38 个百分点，按配对差计算的近似 95% 置信区间为 +3.41 至 +9.35 个百分点。候选版 726840 次决策中格式错误 0 次，平均每局被拒指令从 0.78 次变为 0.81 次。数据来自本地模拟器，线上对手构成、QuickJS 耗时和实际胜率仍需平台验证。
+
+## V3 训练基线
 
 提交时只选 [agent.js](agent.js)。文件包含全局入口 `act(observation)`、动作生成、记忆、推理和权重，大小 414,090 字节，运行时无需 Python 或外部依赖。接口见 [AGX 坦克大战指南](https://agx.cool/#/docs/tank)。
 
@@ -16,7 +95,7 @@
 
 核心文件包括 [规划器](engine/plan.js)、[路径与开局特征](engine/tactics.js)、[模型和导出器](model.py)、[采样器](rollout.py) 和 [PPO 更新](ppo.py)。
 
-## 本次离线结果
+## V3 离线结果
 
 从 [V2 第 60 轮](baselines/v2/) 热启动。V3 完成 40 轮，共 1,280 局、1,316,786 次学习决策。四个参考对手各出场 80 局，另有 312 局包含历史快照。第 40 轮在固定验证集的综合评分最高，选为提交版本。
 
@@ -70,9 +149,9 @@ python train.py --iterations 40 --games 32 --seed 50000 --out run
 python train.py --resume --iterations 16 --games 32 --out run
 
 # 导出并检查新策略
-python export.py run/best.pt --out candidate.js
-python verify.py --checkpoint run/best.pt --agent candidate.js
-python evaluate.py --agent candidate.js --out run/eval
+python export.py run/best.pt --out run/retrained.js
+python verify.py --checkpoint run/best.pt --agent run/retrained.js
+python evaluate.py --agent run/retrained.js --out run/eval
 ```
 
 [best.pt](results/best.pt) 保存选中的模型，[latest.pt](results/latest.pt) 保存续训需要的网络、优化器、随机状态和最近 6 个历史快照。若从本次第 40 轮继续，可复制 `results` 到新目录，并对该目录执行 `python train.py --resume --out 新目录 --iterations 16`。V2 检查点通过参数迁移加载，不能直接作为 V3 的续训检查点。原始 V2 输出和评测保留在 `baselines/v2`。
@@ -87,17 +166,20 @@ python evaluate.py --agent candidate.js --out run/eval
 
 ## 线上对局对照
 
-本次没有真实 AGX 对局日志，校验工具用本地合成日志测试。数据只在本机处理。不要把 `results/train.jsonl` 训练统计当成逐次决策日志。
+V5 使用真实 AGX 导出的逐次决策日志。原始对局保存在 Git 忽略的 `private/` 中，[汇总结果](results/replay-audit.json) 不含账号和比赛编号。最近 10 局横跨两个线上版本，其中 6 局提前出局，两次第一名均获得 10 颗星。30 个对手席位中有 18 个护盾、11 个疾驰、1 个维修。这批样本只用来发现问题和设计对手组合。
+
+两场对局中，V3 复现了己方 259/259 次指令，V4 复现了 440/440 次指令。对照包括首拍技能和后续 commands，忽略聊天内容。根据四席日志修正模拟器的事件清空、地图版本、混合墙角、观测排序和草地可见时长。仅用种子生成补给时，第 76 拍出现首次差异。回放原始动作并使用该局公开补给刷新记录后，1200 拍内共 1773 条观测与线上一致，数值误差容限为 0.00011。该模式只用于事后诊断，训练、评测和参赛均不读取回放。
 
 ```sh
 # 一个席位的日志可用于检查提交文件能否处理每条观察，并在提供种子时比较初始地图
-python calibrate.py seat0.jsonl --seed 17
+python calibrate.py seat0.jsonl --agent v5.js
 
 # 同一局四个席位的完整动作与观察，可逐拍对照本地模拟器
-python calibrate.py seat0.jsonl seat1.jsonl seat2.jsonl seat3.jsonl --seed 17
+python calibrate.py seat0.jsonl seat1.jsonl seat2.jsonl seat3.jsonl
+python calibrate.py seat0.jsonl seat1.jsonl seat2.jsonl seat3.jsonl --replay public.json
 ```
 
-每份 JSONL 应从首拍开始，单局、单席、按 tick 递增。单席支持每行直接为观察对象。四席模式要求每行含 `observation` 与 `action`，也支持键名 `obs` 与 `packet`，对象可为 JSON 字符串。若平台导出存在额外嵌套，需在 `calibrate.py` 的 `read_log` 中映射。四席对照用记录里的原始动作推进模拟器，输出第一次偏离的 tick、席位和字段，不猜测不可见状态。该工具用于诊断，不会自动修改游戏规则或训练参数。
+每份 JSONL 从首拍开始，单局、单席、按 tick 递增。AGX 导出自动读取种子，校验结束标记、记录数、字节数及 SHA-256，请保留原始换行。普通 JSONL 也可用，四席模式需补充 `--seed 17` 等真实种子。单席支持每行直接为观察对象。四席要求每行含 `observation` 与 `action`，也支持键名 `obs` 与 `packet`，对象可为 JSON 字符串。可选的 `--replay` 需要同一场比赛的完整公开帧 JSON 和带比赛编号的四席日志。四席对照使用记录里的原始动作推进模拟器，输出第一次偏离的 tick、席位和字段。
 
 ## 测试与边界
 
@@ -109,5 +191,5 @@ python verify.py
 
 - Python 测试覆盖参数迁移、特征布局、首拍抽样、动作屏蔽、历史与参考对手、梯度、复活分段和日志校验。
 - Node 测试覆盖官方种子 17 首拍样例、地图、命令队列、视野、技能、碰撞、排名、逐席记忆、资源竞争、动作过滤与回放逻辑。回放测试用模拟画布，不验证浏览器视觉呈现。
-- `verify.py` 在 5 种地图尺寸、3 个种子上执行实际提交文件，逐次核对 JavaScript 与 PyTorch 的隐藏状态、合法候选分数、技能选择和动作。本次共 6,510 次动作、15 次开局选择全部一致，最大绝对误差 5.7e-06。只对本项目可信代码运行，Node 的 vm 不能用于安全执行陌生代码。
+- `verify.py` 在 5 种地图尺寸、3 个种子上执行原始 V3 提交文件，逐次核对 JavaScript 与 PyTorch 的隐藏状态、合法候选分数、技能选择和动作。校准模拟器后共 6,379 次动作、15 次开局选择全部一致，最大绝对误差 3.82e-06。只对本项目可信代码运行，Node 的 vm 不能用于安全执行陌生代码。
 - 本地引擎未对齐官方全局轨迹，补给顺序、边界碰撞、事件和复活时间等仍有可能存在差异。未在官方 QuickJS 沙箱做线上准入、计时或排名赛验证。

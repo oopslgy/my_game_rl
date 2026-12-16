@@ -14,7 +14,8 @@ export const REFERENCES=['rusher','sniper','controller','ambusher'];
 const factories=new Map();
 function fromFile(kind,seed,seat) {
   if (!factories.has(kind)) {
-    const path=kind==='v2'?'../baselines/v2/agent.js':'references/'+kind+'.js';
+    const frozen = {v2:'../baselines/v2/agent.js',v3:'../agent.js',v4:'../candidate.js'};
+    const path=frozen[kind] || 'references/'+kind+'.js';
     const src=fs.readFileSync(new URL(path,import.meta.url),'utf8');
     factories.set(kind,new vm.Script('(function(Math){"use strict";\n'+src+'\nreturn act;})',
       {filename:path}).runInThisContext());
@@ -25,8 +26,16 @@ function fromFile(kind,seed,seat) {
 }
 
 export function bot(kind,history=[],seed=0,seat=0) {
+  if (kind==='v3-shield' || kind==='v3-boost') {
+    const pilot=fromFile('v3',seed,seat);
+    return obs=>{
+      const packet=pilot(obs);
+      if (obs.first) packet.loadout=kind.slice(3);
+      return packet;
+    };
+  }
   if (kind==='v1') return createPilot(baseline);
-  if (kind==='v2' || REFERENCES.includes(kind)) return fromFile(kind,seed,seat);
+  if (['v2','v3','v4'].includes(kind) || REFERENCES.includes(kind)) return fromFile(kind,seed,seat);
   if (typeof kind==='number') return createDeep(history[kind],createPlanner(),packetFor);
   if (['boost','shield','repair'].includes(kind)) return challenger(kind);
   return variant(kind);

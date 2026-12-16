@@ -1,10 +1,11 @@
 // Keep observations local. Only print counts and the first conflicting field.
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {isDeepStrictEqual} from 'node:util';
 import {Arena,checkPacket} from './arena.js';
 import {makeMap} from './map.js';
 
-const {logs,seed,ticks}=JSON.parse(fs.readFileSync(0,'utf8'));
+const {logs,seed,ticks,spawns}=JSON.parse(fs.readFileSync(0,'utf8'));
 const source=fs.readFileSync(process.argv[2],'utf8');
 const report={seats:[],comparison:'observations_only'};
 const ordered=[];
@@ -18,7 +19,17 @@ for(const rows of logs) {
     const {map,size}=rows[0].obs;
     result.initialMapMatches=makeMap(seed,size).every((row,i)=>row===map[i]);
   }
-  for (const {obs} of rows) if(!checkPacket(act(obs),obs.first)) result.invalidPackets++;
+  result.recordedActions=0;
+  result.sameCommands=0;
+  for (const {obs,action} of rows) {
+    const packet=act(obs);
+    if(!checkPacket(packet,obs.first)) result.invalidPackets++;
+    if (action) {
+      result.recordedActions++;
+      if (isDeepStrictEqual(JSON.parse(JSON.stringify(packet.commands??[])),action.commands??[]) &&
+          (!obs.first || packet.loadout===action.loadout)) result.sameCommands++;
+    }
+  }
   report.seats.push(result);
 }
 function different(a,b,key) {
@@ -36,6 +47,17 @@ function different(a,b,key) {
 if(logs.length===4) {
   const o=ordered[0][0].obs;
   const a=new Arena(seed,{size:o.size,lives:o.me.lives,ticks});
+  report.pickupSource=spawns?'public_replay':'local_rng';
+  if(spawns) {
+    // Replay only. Keep natural pickup collection and respawns, replacing
+    // newly generated items at the end of the tick with public spawn events.
+    const refresh=a.refresh.bind(a);
+    a.refresh=()=>{
+      const existing=new Set(a.items);
+      refresh();
+      a.items=a.items.filter(p=>existing.has(p)).concat(spawns[a.tick] || []);
+    };
+  }
   const index=[0,0,0,0];
   const players=ordered.map((rows,s)=>actual=>{
     const row=rows[index[s]++];

@@ -36,8 +36,11 @@ def read_exact(pipe, n):
 
 
 @torch.no_grad()
-def collect(model, first, games, history):
-    schedule = make_games(first, games, len(history))
+def collect(model, first, games, history, *, schedule=None):
+    if schedule is None:
+        schedule = make_games(first, games, len(history))
+    if len(schedule) != games:
+        raise ValueError("One lineup is required per game")
     config = json.dumps({"games": schedule, "history": history}, separators=(",", ":")).encode()
     memory = torch.zeros(games*4, HIDDEN)
     deaths = torch.zeros(games*4)
