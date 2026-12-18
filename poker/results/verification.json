@@ -1,0 +1,30 @@
+{
+  "source_bytes": 129188,
+  "sha256": "f0084e5de6a59f9bd0d1baddbc5b75fbe5ae7293fa945a1caa79f4037082424a",
+  "quickjs": {
+    "examples": {
+      "calls": 565,
+      "max_init_ms": 8.866999999999958,
+      "max_action_ms": 3.214999999999968,
+      "cpu_s": 0.4170779999999994
+    },
+    "pressure": {
+      "calls": 407,
+      "max_init_ms": 8.793999999999969,
+      "max_action_ms": 2.2260000000000613,
+      "cpu_s": 0.22680899999999649
+    },
+    "careful": {
+      "calls": 356,
+      "max_init_ms": 8.420000000000094,
+      "max_action_ms": 1.7519999999999758,
+      "cpu_s": 0.1870000000000005
+    },
+    "unseen": {
+      "calls": 440,
+      "max_init_ms": 7.616000000000067,
+      "max_action_ms": 2.7079999999997106,
+      "cpu_s": 0.25194499999999875
+    }
+  }
+}
