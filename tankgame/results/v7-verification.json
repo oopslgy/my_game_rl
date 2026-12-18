@@ -1,0 +1,26 @@
+[
+  {
+    "skill": "repair",
+    "iteration": 8,
+    "games": 4,
+    "decisions": 2161,
+    "identical": 2161,
+    "max_error": 3.814697265625e-06
+  },
+  {
+    "skill": "shield",
+    "iteration": 12,
+    "games": 4,
+    "decisions": 2066,
+    "identical": 2066,
+    "max_error": 3.814697265625e-06
+  },
+  {
+    "skill": "boost",
+    "iteration": 8,
+    "games": 4,
+    "decisions": 2072,
+    "identical": 2072,
+    "max_error": 3.814697265625e-06
+  }
+]

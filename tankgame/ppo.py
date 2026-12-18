@@ -38,6 +38,9 @@ def update(model, opt, data, epochs=3, sequences_per_batch=64):
             log.append([policy.item(), critic.item(), ent.item(), (ratio-1-d).mean().item()])
     # The loadout head is independent of the GRU. Each arena contributes one
     # sample per learning seat, regardless of how long that seat survived.
+    result = dict(zip(["policy", "value_loss", "entropy", "kl"], torch.tensor(log).mean(0).tolist()))
+    if opening is None:
+        return result
     idx, skill, previous, reward = opening.unbind(1)
     score = (reward-reward.mean()) / reward.std(unbiased=False).clamp_min(1e-6)
     for _ in range(epochs):
@@ -48,5 +51,4 @@ def update(model, opt, data, epochs=3, sequences_per_batch=64):
         (skill_loss-.01*entropy(logits).mean()).backward()
         torch.nn.utils.clip_grad_norm_(model.loadout.parameters(), .7, error_if_nonfinite=True)
         opt.step()
-    result = dict(zip(["policy", "value_loss", "entropy", "kl"], torch.tensor(log).mean(0).tolist()))
     return dict(**result, loadout_loss=skill_loss.item())

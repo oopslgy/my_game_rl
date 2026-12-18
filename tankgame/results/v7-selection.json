@@ -1,0 +1,676 @@
+{
+  "start": 7200000,
+  "count": 64,
+  "teams": {
+    "mirror": [
+      "v6",
+      "v6",
+      "v6"
+    ],
+    "history": [
+      "v6",
+      "v5",
+      "v4"
+    ],
+    "skills": [
+      "v6-shield",
+      "v6-boost",
+      "v6-shield"
+    ],
+    "mixed": [
+      "v6",
+      "shield",
+      "boost"
+    ]
+  },
+  "sha256": [
+    "9caab08e7128fc87077e867c2a9ad233e527b0c913a102669d1ce604e055189e",
+    "47164575e4d97c0a307713ed97d508ed4f04b8e4f093db7ad8996eedada8f66a",
+    "ca6519635d02c3c0b279ca4e25386d2371044bf1638b804b9522648e618e3d40",
+    "820d2fe5d625e25bee05157d151dbb29937c5e3e140a1350c75c7b5d8c3de94a",
+    "09d40b7f245ee20df69e0e4b5dbf29f26a03cfa8123b012415cccb3e3eff420a",
+    "f265dfc4c0b1fa278f65ce873c1c8c52ca40848e14e61d0738f32de616b45e1f",
+    "d76d79cde2f126672992cb8c987359628282c515bc563bf42d192c519aa15272",
+    "5115c5c6a5f5382e2cdece9d4c70dff9101060a54808ba2a622fc6fca8391df0",
+    "961af2b31098901759f9a69440542b21b35fcd4330bd35dadb1d182ffa081304",
+    "90bbbe4aab232ef1fb2ef5e83c3ba5a232d00b691bd200cf3e55030a6872b9f1",
+    "fb4368f8d834b31cb53356efdf289fddc34f0906db996429fdc81286fa56d7a3",
+    "6a251cc9460b1c9a3ec1ab504403d846cd2c414f22f4d8d98fc0da66ff136e4b",
+    "8f6c5124833320ca49ecc15e9548fef0b3a08922f5f8dd9d92575cd0c51238a5"
+  ],
+  "mirror": {
+    "pairs": 64,
+    "baseline": {
+      "win": 0.296875,
+      "rank": 2.375,
+      "points": 18.53125,
+      "stars": 5.34375,
+      "kills": 1.5625,
+      "lives": 1.578125,
+      "rejected": 0.640625,
+      "calls": 34314,
+      "faults": 0
+    },
+    "candidate": {
+      "win": 0.3125,
+      "rank": 2.296875,
+      "points": 19.0625,
+      "stars": 5.46875,
+      "kills": 1.75,
+      "lives": 1.4375,
+      "rejected": 0.8125,
+      "calls": 34329,
+      "faults": 0
+    },
+    "delta": 0.015625,
+    "ci95": [
+      -0.08667684945922423,
+      0.11792684945922423
+    ]
+  },
+  "history": {
+    "pairs": 64,
+    "baseline": {
+      "win": 0.3515625,
+      "rank": 2.21875,
+      "points": 20.15625,
+      "stars": 5.796875,
+      "kills": 1.96875,
+      "lives": 1.328125,
+      "rejected": 0.578125,
+      "calls": 33025,
+      "faults": 0
+    },
+    "candidate": {
+      "win": 0.34375,
+      "rank": 2.1875,
+      "points": 20.203125,
+      "stars": 5.734375,
+      "kills": 2.015625,
+      "lives": 1.34375,
+      "rejected": 0.625,
+      "calls": 33464,
+      "faults": 0
+    },
+    "delta": -0.0078125,
+    "ci95": [
+      -0.13599867272729624,
+      0.12037367272729624
+    ]
+  },
+  "skills": {
+    "pairs": 64,
+    "baseline": {
+      "win": 0.296875,
+      "rank": 2.359375,
+      "points": 19.28125,
+      "stars": 5.578125,
+      "kills": 1.90625,
+      "lives": 1.203125,
+      "rejected": 0.765625,
+      "calls": 33131,
+      "faults": 0
+    },
+    "candidate": {
+      "win": 0.4375,
+      "rank": 2.171875,
+      "points": 19.78125,
+      "stars": 5.390625,
+      "kills": 2.09375,
+      "lives": 1.359375,
+      "rejected": 0.78125,
+      "calls": 34024,
+      "faults": 0
+    },
+    "delta": 0.140625,
+    "ci95": [
+      0.010636852837353744,
+      0.2706131471626463
+    ]
+  },
+  "mixed": {
+    "pairs": 64,
+    "baseline": {
+      "win": 0.53125,
+      "rank": 1.546875,
+      "points": 29.484375,
+      "stars": 9.0625,
+      "kills": 2.640625,
+      "lives": 1.71875,
+      "rejected": 0.53125,
+      "calls": 34852,
+      "faults": 0
+    },
+    "candidate": {
+      "win": 0.453125,
+      "rank": 1.59375,
+      "points": 28.9375,
+      "stars": 8.828125,
+      "kills": 2.65625,
+      "lives": 1.65625,
+      "rejected": 0.625,
+      "calls": 34934,
+      "faults": 0
+    },
+    "delta": -0.078125,
+    "ci95": [
+      -0.21825406377296927,
+      0.06200406377296927
+    ]
+  },
+  "overall": {
+    "pairs": 256,
+    "baseline": {
+      "win": 0.369140625,
+      "rank": 2.125,
+      "points": 21.86328125,
+      "stars": 6.4453125,
+      "kills": 2.01953125,
+      "lives": 1.45703125,
+      "rejected": 0.62890625,
+      "calls": 135322,
+      "faults": 0
+    },
+    "candidate": {
+      "win": 0.38671875,
+      "rank": 2.0625,
+      "points": 21.99609375,
+      "stars": 6.35546875,
+      "kills": 2.12890625,
+      "lives": 1.44921875,
+      "rejected": 0.7109375,
+      "calls": 136751,
+      "faults": 0
+    },
+    "delta": 0.017578125,
+    "ci95": [
+      -0.04576004441322638,
+      0.08091629441322638
+    ]
+  },
+  "files": [
+    "v6.js",
+    "run/v7/repair/epoch-0.js",
+    "run/v7/repair/epoch-4.js",
+    "run/v7/repair/epoch-8.js",
+    "run/v7/repair/epoch-12.js",
+    "run/v7/shield/epoch-0.js",
+    "run/v7/shield/epoch-4.js",
+    "run/v7/shield/epoch-8.js",
+    "run/v7/shield/epoch-12.js",
+    "run/v7/boost/epoch-0.js",
+    "run/v7/boost/epoch-4.js",
+    "run/v7/boost/epoch-8.js",
+    "run/v7/boost/epoch-12.js"
+  ],
+  "candidates": [
+    {
+      "file": "run/v7/repair/epoch-0.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.38671875,
+          "rank": 2.0625,
+          "points": 21.99609375,
+          "stars": 6.35546875,
+          "kills": 2.12890625,
+          "lives": 1.44921875,
+          "rejected": 0.7109375,
+          "calls": 136751,
+          "faults": 0
+        },
+        "delta": 0.017578125,
+        "ci95": [
+          -0.04576004441322638,
+          0.08091629441322638
+        ]
+      },
+      "groups": {
+        "mirror": 0.3125,
+        "history": 0.34375,
+        "skills": 0.4375,
+        "mixed": 0.453125
+      }
+    },
+    {
+      "file": "run/v7/repair/epoch-4.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.3828125,
+          "rank": 2.13671875,
+          "points": 22.2734375,
+          "stars": 6.7265625,
+          "kills": 1.9921875,
+          "lives": 1.421875,
+          "rejected": 0.75,
+          "calls": 132853,
+          "faults": 0
+        },
+        "delta": 0.013671875,
+        "ci95": [
+          -0.0661246429345033,
+          0.0934683929345033
+        ]
+      },
+      "groups": {
+        "mirror": 0.265625,
+        "history": 0.328125,
+        "skills": 0.390625,
+        "mixed": 0.546875
+      }
+    },
+    {
+      "file": "run/v7/repair/epoch-8.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.412109375,
+          "rank": 1.97265625,
+          "points": 23.3984375,
+          "stars": 7.171875,
+          "kills": 2.171875,
+          "lives": 1.26953125,
+          "rejected": 0.6953125,
+          "calls": 131346,
+          "faults": 0
+        },
+        "delta": 0.04296875,
+        "ci95": [
+          -0.036393390357671404,
+          0.1223308903576714
+        ]
+      },
+      "groups": {
+        "mirror": 0.359375,
+        "history": 0.3671875,
+        "skills": 0.390625,
+        "mixed": 0.53125
+      }
+    },
+    {
+      "file": "run/v7/repair/epoch-12.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.33984375,
+          "rank": 2.12109375,
+          "points": 22.1875,
+          "stars": 6.72265625,
+          "kills": 2,
+          "lives": 1.37109375,
+          "rejected": 0.67578125,
+          "calls": 132405,
+          "faults": 0
+        },
+        "delta": -0.029296875,
+        "ci95": [
+          -0.10866010155056072,
+          0.05006635155056072
+        ]
+      },
+      "groups": {
+        "mirror": 0.203125,
+        "history": 0.34375,
+        "skills": 0.28125,
+        "mixed": 0.53125
+      }
+    },
+    {
+      "file": "run/v7/shield/epoch-0.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.265625,
+          "rank": 2.25390625,
+          "points": 20.94921875,
+          "stars": 6.375,
+          "kills": 1.98046875,
+          "lives": 1.12890625,
+          "rejected": 0.75,
+          "calls": 130151,
+          "faults": 0
+        },
+        "delta": -0.103515625,
+        "ci95": [
+          -0.18379178943026986,
+          -0.02323946056973014
+        ]
+      },
+      "groups": {
+        "mirror": 0.25,
+        "history": 0.1875,
+        "skills": 0.265625,
+        "mixed": 0.359375
+      }
+    },
+    {
+      "file": "run/v7/shield/epoch-4.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.265625,
+          "rank": 2.33203125,
+          "points": 20.4765625,
+          "stars": 6.0703125,
+          "kills": 2.0703125,
+          "lives": 1.0625,
+          "rejected": 0.90234375,
+          "calls": 129513,
+          "faults": 0
+        },
+        "delta": -0.103515625,
+        "ci95": [
+          -0.18080390523646428,
+          -0.026227344763535734
+        ]
+      },
+      "groups": {
+        "mirror": 0.203125,
+        "history": 0.28125,
+        "skills": 0.265625,
+        "mixed": 0.3125
+      }
+    },
+    {
+      "file": "run/v7/shield/epoch-8.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.2734375,
+          "rank": 2.28125,
+          "points": 20.81640625,
+          "stars": 6.2578125,
+          "kills": 2.05859375,
+          "lives": 1.0625,
+          "rejected": 0.71484375,
+          "calls": 129795,
+          "faults": 0
+        },
+        "delta": -0.095703125,
+        "ci95": [
+          -0.17685363898292,
+          -0.014552611017079997
+        ]
+      },
+      "groups": {
+        "mirror": 0.234375,
+        "history": 0.234375,
+        "skills": 0.296875,
+        "mixed": 0.328125
+      }
+    },
+    {
+      "file": "run/v7/shield/epoch-12.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.33203125,
+          "rank": 2.16796875,
+          "points": 22.0078125,
+          "stars": 6.75390625,
+          "kills": 2.0859375,
+          "lives": 1.12109375,
+          "rejected": 0.85546875,
+          "calls": 131027,
+          "faults": 0
+        },
+        "delta": -0.037109375,
+        "ci95": [
+          -0.12145733598499893,
+          0.04723858598499893
+        ]
+      },
+      "groups": {
+        "mirror": 0.3125,
+        "history": 0.296875,
+        "skills": 0.296875,
+        "mixed": 0.421875
+      }
+    },
+    {
+      "file": "run/v7/boost/epoch-0.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.19921875,
+          "rank": 2.50390625,
+          "points": 18.79296875,
+          "stars": 5.57421875,
+          "kills": 1.62890625,
+          "lives": 1.37890625,
+          "rejected": 0.45703125,
+          "calls": 135792,
+          "faults": 0
+        },
+        "delta": -0.169921875,
+        "ci95": [
+          -0.24619521836483446,
+          -0.09364853163516554
+        ]
+      },
+      "groups": {
+        "mirror": 0.125,
+        "history": 0.15625,
+        "skills": 0.21875,
+        "mixed": 0.296875
+      }
+    },
+    {
+      "file": "run/v7/boost/epoch-4.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.27734375,
+          "rank": 2.34375,
+          "points": 20.2109375,
+          "stars": 6.08984375,
+          "kills": 1.8828125,
+          "lives": 1.19140625,
+          "rejected": 0.53515625,
+          "calls": 133559,
+          "faults": 0
+        },
+        "delta": -0.091796875,
+        "ci95": [
+          -0.17265225136935067,
+          -0.010941498630649332
+        ]
+      },
+      "groups": {
+        "mirror": 0.234375,
+        "history": 0.21875,
+        "skills": 0.28125,
+        "mixed": 0.375
+      }
+    },
+    {
+      "file": "run/v7/boost/epoch-8.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.3125,
+          "rank": 2.29296875,
+          "points": 21.20703125,
+          "stars": 6.671875,
+          "kills": 1.95703125,
+          "lives": 0.99609375,
+          "rejected": 0.5703125,
+          "calls": 127724,
+          "faults": 0
+        },
+        "delta": -0.056640625,
+        "ci95": [
+          -0.1357805072018642,
+          0.022499257201864173
+        ]
+      },
+      "groups": {
+        "mirror": 0.34375,
+        "history": 0.25,
+        "skills": 0.25,
+        "mixed": 0.40625
+      }
+    },
+    {
+      "file": "run/v7/boost/epoch-12.js",
+      "overall": {
+        "pairs": 256,
+        "baseline": {
+          "win": 0.369140625,
+          "rank": 2.125,
+          "points": 21.86328125,
+          "stars": 6.4453125,
+          "kills": 2.01953125,
+          "lives": 1.45703125,
+          "rejected": 0.62890625,
+          "calls": 135322,
+          "faults": 0
+        },
+        "candidate": {
+          "win": 0.28515625,
+          "rank": 2.3515625,
+          "points": 20.25,
+          "stars": 6.14453125,
+          "kills": 1.9765625,
+          "lives": 1.015625,
+          "rejected": 0.50390625,
+          "calls": 127075,
+          "faults": 0
+        },
+        "delta": -0.083984375,
+        "ci95": [
+          -0.16350096757509322,
+          -0.00446778242490678
+        ]
+      },
+      "groups": {
+        "mirror": 0.140625,
+        "history": 0.21875,
+        "skills": 0.28125,
+        "mixed": 0.5
+      }
+    }
+  ]
+}

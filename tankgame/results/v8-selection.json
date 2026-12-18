@@ -1,0 +1,220 @@
+{
+  "training": {
+    "version": "defense",
+    "seed": 8300000,
+    "iterations": 16,
+    "games": 256,
+    "steps": 216903,
+    "selected": false
+  },
+  "selection": [
+    {
+      "experiment": "defense",
+      "start": 8400000,
+      "seeds": 384,
+      "baseline": {
+        "win": 0.3684895833333333,
+        "rank": 2.1119791666666665,
+        "points": 22.434895833333332,
+        "stars": 6.640625,
+        "kills": 2.1692708333333335,
+        "lives": 1.3229166666666667,
+        "rejected": 0.6432291666666666,
+        "calls": 198053,
+        "faults": 0,
+        "eliminated": 0.2109375,
+        "ledAt900": 118,
+        "retained": 0.8728813559322034
+      },
+      "trials": [
+        {
+          "name": "epoch-0",
+          "win": 0.3359375,
+          "rank": 2.2734375,
+          "lives": 1.3723958333333333,
+          "eliminated": 0.19270833333333334,
+          "score": -0.20160937499999998
+        },
+        {
+          "name": "epoch-4",
+          "win": 0.3645833333333333,
+          "rank": 2.1119791666666665,
+          "lives": 1.4765625,
+          "eliminated": 0.1484375,
+          "score": -0.106328125
+        },
+        {
+          "name": "epoch-8",
+          "win": 0.3151041666666667,
+          "rank": 2.1875,
+          "lives": 1.3203125,
+          "eliminated": 0.18489583333333334,
+          "score": -0.18548958333333332
+        },
+        {
+          "name": "epoch-12",
+          "win": 0.375,
+          "rank": 2.1276041666666665,
+          "lives": 1.296875,
+          "eliminated": 0.234375,
+          "score": -0.10450520833333315
+        },
+        {
+          "name": "epoch-16",
+          "win": 0.3541666666666667,
+          "rank": 2.1458333333333335,
+          "lives": 1.2916666666666667,
+          "eliminated": 0.22916666666666666,
+          "score": -0.13459375000000007
+        }
+      ]
+    },
+    {
+      "experiment": "hazards",
+      "start": 8700000,
+      "seeds": 384,
+      "baseline": {
+        "win": 0.3307291666666667,
+        "rank": 2.2005208333333335,
+        "points": 21.908854166666668,
+        "stars": 6.453125,
+        "kills": 2.1484375,
+        "lives": 1.2786458333333333,
+        "rejected": 0.7942708333333334,
+        "calls": 199604,
+        "faults": 0,
+        "eliminated": 0.19270833333333334,
+        "ledAt900": 110,
+        "retained": 0.7545454545454545
+      },
+      "trials": [
+        {
+          "name": "safety",
+          "win": 0.359375,
+          "rank": 2.1796875,
+          "lives": 1.3255208333333333,
+          "eliminated": 0.1875,
+          "score": -0.13795312499999995
+        },
+        {
+          "name": "spaceSafe",
+          "win": 0.296875,
+          "rank": 2.234375,
+          "lives": 1.359375,
+          "eliminated": 0.1640625,
+          "score": -0.22818749999999993
+        },
+        {
+          "name": "narrow",
+          "win": 0.3411458333333333,
+          "rank": 2.1953125,
+          "lives": 1.2864583333333333,
+          "eliminated": 0.19270833333333334,
+          "score": -0.16308854166666664
+        },
+        {
+          "name": "safeLead",
+          "win": 0.3463541666666667,
+          "rank": 2.1875,
+          "lives": 1.3359375,
+          "eliminated": 0.1953125,
+          "score": -0.15702083333333328
+        },
+        {
+          "name": "lateSafe",
+          "win": 0.3515625,
+          "rank": 2.1901041666666665,
+          "lives": 1.3046875,
+          "eliminated": 0.20052083333333334,
+          "score": -0.15047395833333327
+        },
+        {
+          "name": "flank",
+          "win": 0.359375,
+          "rank": 2.1484375,
+          "lives": 1.34375,
+          "eliminated": 0.17708333333333334,
+          "score": -0.12157812499999998
+        }
+      ]
+    },
+    {
+      "experiment": "reflection",
+      "start": 8800000,
+      "seeds": 384,
+      "baseline": {
+        "win": 0.3294270833333333,
+        "rank": 2.1744791666666665,
+        "points": 21.484375,
+        "stars": 6.3359375,
+        "kills": 2.0885416666666665,
+        "lives": 1.2734375,
+        "rejected": 0.7161458333333334,
+        "calls": 195673,
+        "faults": 0,
+        "eliminated": 0.22395833333333334,
+        "ledAt900": 117,
+        "retained": 0.7735042735042735
+      },
+      "trials": [
+        {
+          "name": "flank",
+          "win": 0.3229166666666667,
+          "rank": 2.203125,
+          "lives": 1.3619791666666667,
+          "eliminated": 0.1875,
+          "score": -0.1904895833333332
+        },
+        {
+          "name": "rebound",
+          "win": 0.375,
+          "rank": 2.0677083333333335,
+          "lives": 1.3984375,
+          "eliminated": 0.19270833333333334,
+          "score": -0.08163541666666674
+        },
+        {
+          "name": "skip",
+          "win": 0.3294270833333333,
+          "rank": 2.171875,
+          "lives": 1.2916666666666667,
+          "eliminated": 0.21354166666666666,
+          "score": -0.17201041666666667
+        },
+        {
+          "name": "combo",
+          "win": 0.3854166666666667,
+          "rank": 2.0598958333333335,
+          "lives": 1.3984375,
+          "eliminated": 0.19791666666666666,
+          "score": -0.06642187499999996
+        },
+        {
+          "name": "all",
+          "win": 0.3619791666666667,
+          "rank": 2.0885416666666665,
+          "lives": 1.4453125,
+          "eliminated": 0.1640625,
+          "score": -0.1022916666666665
+        },
+        {
+          "name": "safeRic",
+          "win": 0.4140625,
+          "rank": 1.9869791666666667,
+          "lives": 1.4635416666666667,
+          "eliminated": 0.16927083333333334,
+          "score": -0.006661458333333314
+        }
+      ]
+    }
+  ],
+  "chosen": "safeRic",
+  "description": "V7 repair epoch 8 with early blast avoidance and own shell prediction, no additional updates",
+  "verification": {
+    "observationsFromEarlierGames": 699,
+    "invalidPackets": 0,
+    "exportVsTrialActions": 6242,
+    "torchVsJS": 2130,
+    "maxAbsError": 3.814697265625e-06
+  }
+}

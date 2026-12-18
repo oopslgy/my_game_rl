@@ -1,0 +1,24 @@
+{
+  "first": 8570000,
+  "count": 36,
+  "stats": [
+    {
+      "file": "v7.js",
+      "damageBeforeCap": 1838,
+      "selfBeforeCap": 180,
+      "hpLost": 1826,
+      "ownBombs": 24,
+      "bombs": 486,
+      "deaths": 286
+    },
+    {
+      "file": "v8.js",
+      "damageBeforeCap": 1751,
+      "selfBeforeCap": 22,
+      "hpLost": 1740,
+      "ownBombs": 18,
+      "bombs": 498,
+      "deaths": 267
+    }
+  ]
+}

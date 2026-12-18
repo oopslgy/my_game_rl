@@ -5,7 +5,7 @@ import struct
 import subprocess
 import numpy as np
 import torch
-from model import ROOT, WIDTH, HIDDEN, SKILLS, conditional_gun, logprob, sample
+from model import ROOT, WIDTH, WIDTH7, HIDDEN, SKILLS, conditional_gun, logprob, sample
 
 
 REFERENCES = ("rusher", "sniper", "controller", "ambusher")
@@ -36,12 +36,19 @@ def read_exact(pipe, n):
 
 
 @torch.no_grad()
-def collect(model, first, games, history, *, schedule=None):
+def collect(model, first, games, history, *, schedule=None, specialist=None, version=7):
     if schedule is None:
         schedule = make_games(first, games, len(history))
     if len(schedule) != games:
         raise ValueError("One lineup is required per game")
-    config = json.dumps({"games": schedule, "history": history}, separators=(",", ":")).encode()
+    fixed = specialist is not None
+    if fixed and specialist not in ("boost","shield","repair"):
+        raise ValueError("Invalid specialist")
+    skill_id = SKILLS.index(specialist) if fixed else None
+    meta, width = (12,WIDTH7) if fixed else (10,WIDTH)
+    if version not in (7,8,"defense") or (version!=7 and specialist!="repair"):
+        raise ValueError("V8 requires the repair specialist")
+    config = json.dumps({"games": schedule, "history": history, "specialist":skill_id, "version":version}, separators=(",", ":")).encode()
     memory = torch.zeros(games*4, HIDDEN)
     deaths = torch.zeros(games*4)
     tracks = [[] for _ in range(games*4)]
@@ -57,12 +64,12 @@ def collect(model, first, games, history, *, schedule=None):
             while True:
                 count = int(struct.unpack("<f", read_exact(env.stdout, 4))[0])
                 assert 0 < count <= games*4
-                raw = read_exact(env.stdout, count*(WIDTH+10)*4)
-                data = np.frombuffer(raw, dtype="<f4").reshape(count, WIDTH+10)
+                raw = read_exact(env.stdout, count*(width+meta)*4)
+                data = np.frombuffer(raw, dtype="<f4").reshape(count, width+meta)
                 if np.any(data[:, 9]):
                     raise ValueError("Fault in learner action")
                 for row in data[data[:, 8] > 0]:
-                    terminal[int(row[0])] = row[:10].copy()
+                    terminal[int(row[0])] = row[:meta].copy()
                 rows = torch.from_numpy(data[data[:, 8] == 0])
                 if not len(rows):
                     break
@@ -71,7 +78,7 @@ def collect(model, first, games, history, *, schedule=None):
                 deaths[ids] = rows[:, 2]
                 h0 = memory[ids]
                 h0[reset] = 0
-                obs = rows[:, 10:]
+                obs = rows[:, meta:]
                 move, gun, value, h = model(obs[:, None, :], h0)
                 memory[ids] = h
                 move, gun = move[:, 0], gun[:, 0]
@@ -84,9 +91,13 @@ def collect(model, first, games, history, *, schedule=None):
                 skills = torch.zeros_like(mi)
                 if offset == 0:
                     assert (rows[:, 1] == 1).all()
-                    logits = model.skill_logits(obs, explore=True)
-                    skills = sample(logits)
-                    old_skill = logprob(logits, skills)
+                    if fixed:
+                        skills.fill_(skill_id)
+                        old_skill = torch.zeros_like(mi)
+                    else:
+                        logits = model.skill_logits(obs, explore=True)
+                        skills = sample(logits)
+                        old_skill = logprob(logits, skills)
                     choices = {slot: (j, skills[j].item(), old_skill[j].item())
                                for j, slot in enumerate(ids.tolist())}
                 env.stdin.write(torch.stack([mi, gi, skills], -1).byte().numpy().tobytes())
@@ -101,7 +112,7 @@ def collect(model, first, games, history, *, schedule=None):
     if env.returncode or len(terminal) != sum(bool(t) for t in tracks):
         raise RuntimeError("Incomplete game batch")
     data, h0, actions, old, values = (torch.cat(x) for x in zip(*chunks))
-    adv, seq = returns(data[:, :10].numpy(), values.numpy(), tracks, terminal)
+    adv, seq = returns(data[:, :meta].numpy(), values.numpy(), tracks, terminal)
     # Credit the loadout with the terminal outcome instead of the tiny
     # discounted advantage at tick one. The action heads still use time-aware GAE.
     assert choices.keys() == terminal.keys()
@@ -111,7 +122,20 @@ def collect(model, first, games, history, *, schedule=None):
              "references": {k: sum(k in g["lineup"] for g in schedule) for k in REFERENCES},
              "steps": len(data), "episodes": games, "slots": len(terminal),
              "history_games": sum(any(isinstance(s, int) for s in g["lineup"]) for g in schedule)}
-    return (data[:, 10:], h0, actions, old, values, torch.from_numpy(adv), opening, seq), stats
+    if fixed:
+        stats["win"] = float(np.mean([t[11] for t in terminal.values()]))
+    return (data[:, meta:], h0, actions, old, values, torch.from_numpy(adv), None if fixed else opening, seq), stats
+
+
+def rewards7(s):
+    """Columns 10 and 11 are public score margin and terminal share of first."""
+    d = np.diff(s,axis=0)
+    # Remove HP supplied by a respawn. Eliminated seats finish with zero HP.
+    hp = d[:,5] - 3*d[:,2]*(s[1:,5]>0)
+    r = .8*d[:,3] + .16*hp - .08*d[:,6] + .15*d[:,7]
+    r += .24*np.diff(np.clip(s[:,10],-8,8))
+    r[-1] += 8*s[-1,11] + 1.5*(2.5-s[-1,8])
+    return r
 
 
 def returns(meta, values, tracks, terminal, length=16):
@@ -128,6 +152,8 @@ def returns(meta, values, tracks, terminal, length=16):
         reward = delta[:, 3] + .13*delta[:, 4] + .24*(delta[:, 5]-3*delta[:, 2])
         reward += .25*delta[:, 7] - .04*delta[:, 6]
         reward[-1] += (2.5-end[8])*2.25
+        if s.shape[1]==12:
+            reward = rewards7(s)
         discount = .995**(delta[:, 1]/2)
         v = values[indices]
         residual = reward + discount*np.append(v[1:], 0.) - v

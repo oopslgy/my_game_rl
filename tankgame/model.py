@@ -12,11 +12,12 @@ OPENING = 8
 BASELINE = ROOT / "baselines/v2/best.pt"
 # Layout shared with engine/tactics.js
 WIDTH = GRID + STATE + NM * MOVE + NG * GUN + 2
+WIDTH7 = WIDTH + NM*3 + NG
 BASE = json.loads((ROOT / "engine/v1.json").read_text())["actor"]
 
 
 def unpack(x):
-    grid, state, moves, guns, counts = x.split([GRID, STATE, NM*MOVE, NG*GUN, 2], -1)
+    grid, state, moves, guns, counts = x[..., :WIDTH].split([GRID, STATE, NM*MOVE, NG*GUN, 2], -1)
     return grid, state, moves.unflatten(-1, (NM, MOVE)), guns.unflatten(-1, (NG, GUN)), counts
 
 
@@ -77,6 +78,12 @@ class Policy(nn.Module):
         gun = (guns*w[..., None, MOVE:]).sum(-1)
         move = move.masked_fill(torch.arange(NM, device=obs.device) >= counts[..., :1], -1e9)
         gun = gun.masked_fill(torch.arange(NG, device=obs.device) >= counts[..., 1:], -1e9)
+        if obs.shape[-1] == WIDTH7:
+            bias, stall, fire, _ = obs[..., WIDTH:].split([NM,NM,NG,NM], -1)
+            move = move + bias
+            idle = moves[..., 5].gather(-1,move.argmax(-1,keepdim=True)) > .5
+            move = move + stall * idle
+            gun = gun + fire
         return move, gun, self.value(memory).squeeze(-1), h.squeeze(0)
 
 
@@ -84,7 +91,15 @@ def conditional_gun(obs, logits, action):
     """Mask a bomb if the selected step leaves no known way out."""
     _, _, moves, guns, _ = unpack(obs)
     trapped = moves[..., 37].gather(-1, action.unsqueeze(-1)) > .5
-    return logits.masked_fill(trapped & (guns[..., 16] > .5), -1e9)
+    logits = logits.masked_fill(trapped & (guns[..., 16] > .5), -1e9)
+    if obs.shape[-1] == WIDTH7:
+        counter = obs[..., -NM:].gather(-1, action.unsqueeze(-1)) > .5
+        # Countering replaces the weapon action. Assign it probability one
+        # so PPO cannot receive credit for a command it never executed.
+        forced = torch.full_like(logits,-1e9)
+        forced[..., 0] = 0
+        logits = torch.where(counter,forced,logits)
+    return logits
 
 
 def sample(logits):
